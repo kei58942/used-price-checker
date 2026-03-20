@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中古相場チェッカー - ゲーム・ホビー</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>中古相場チェッカー</h1>
+            <p class="subtitle">ゲーム・ホビーの中古価格を複数サイトで一括検索</p>
+        </header>
+
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="商品名を入力（例: PS5 ファイナルファンタジー）" autocomplete="off">
+                <button id="searchBtn" onclick="searchAll()">検索</button>
+            </div>
+
+            <div class="category-tags">
+                <span class="tag-label">カテゴリ:</span>
+                <button class="tag" onclick="setCategory('ゲームソフト')">ゲームソフト</button>
+                <button class="tag" onclick="setCategory('ゲーム機本体')">ゲーム機本体</button>
+                <button class="tag" onclick="setCategory('フィギュア')">フィギュア</button>
+                <button class="tag" onclick="setCategory('トレカ')">トレカ</button>
+                <button class="tag" onclick="setCategory('プラモデル')">プラモデル</button>
+                <button class="tag" onclick="setCategory('ボードゲーム')">ボードゲーム</button>
+            </div>
+
+            <div class="quick-search">
+                <span class="tag-label">人気検索:</span>
+                <button class="quick" onclick="quickSearch('Nintendo Switch 本体')">Switch本体</button>
+                <button class="quick" onclick="quickSearch('PS5 本体')">PS5本体</button>
+                <button class="quick" onclick="quickSearch('ポケモンカード')">ポケカ</button>
+                <button class="quick" onclick="quickSearch('遊戯王カード')">遊戯王</button>
+                <button class="quick" onclick="quickSearch('ワンピース フィギュア')">ワンピフィギュア</button>
+            </div>
+        </div>
+
+        <div id="results" class="results-section" style="display:none;">
+            <h2 id="resultsTitle"></h2>
+
+            <div class="site-cards">
+                <!-- Mercari -->
+                <div class="site-card mercari">
+                    <div class="site-header">
+                        <div class="site-icon mercari-icon">M</div>
+                        <div class="site-info">
+                            <h3>メルカリ</h3>
+                            <p>フリマアプリ最大手</p>
+                        </div>
+                    </div>
+                    <div class="site-actions">
+                        <a id="mercariSold" class="btn btn-primary" target="_blank" rel="noopener">売切れ実績を見る</a>
+                        <a id="mercariActive" class="btn btn-secondary" target="_blank" rel="noopener">出品中を見る</a>
+                    </div>
+                    <p class="site-tip">売切れ実績 = 実際の取引価格の参考になります</p>
+                </div>
+
+                <!-- Yahoo Auctions -->
+                <div class="site-card yahoo">
+                    <div class="site-header">
+                        <div class="site-icon yahoo-icon">Y!</div>
+                        <div class="site-info">
+                            <h3>ヤフオク</h3>
+                            <p>オークション最大手</p>
+                        </div>
+                    </div>
+                    <div class="site-actions">
+                        <a id="yahooCompleted" class="btn btn-primary" target="_blank" rel="noopener">落札相場を見る</a>
+                        <a id="yahooActive" class="btn btn-secondary" target="_blank" rel="noopener">出品中を見る</a>
+                    </div>
+                    <p class="site-tip">落札相場で実際の取引価格がわかります</p>
+                </div>
+
+                <!-- Rakuma -->
+                <div class="site-card rakuma">
+                    <div class="site-header">
+                        <div class="site-icon rakuma-icon">R</div>
+                        <div class="site-info">
+                            <h3>ラクマ</h3>
+                            <p>楽天のフリマアプリ</p>
+                        </div>
+                    </div>
+                    <div class="site-actions">
+                        <a id="rakumaLink" class="btn btn-primary" target="_blank" rel="noopener">商品を検索</a>
+                    </div>
+                    <p class="site-tip">メルカリより手数料が安い傾向</p>
+                </div>
+
+                <!-- Suruga-ya -->
+                <div class="site-card surugaya">
+                    <div class="site-header">
+                        <div class="site-icon surugaya-icon">駿</div>
+                        <div class="site-info">
+                            <h3>駿河屋</h3>
+                            <p>ゲーム・ホビー専門店</p>
+                        </div>
+                    </div>
+                    <div class="site-actions">
+                        <a id="surugayaLink" class="btn btn-primary" target="_blank" rel="noopener">商品を検索</a>
+                    </div>
+                    <p class="site-tip">専門店価格の参考に</p>
+                </div>
+
+                <!-- Amazon -->
+                <div class="site-card amazon">
+                    <div class="site-header">
+                        <div class="site-icon amazon-icon">a</div>
+                        <div class="site-info">
+                            <h3>Amazon (中古)</h3>
+                            <p>マーケットプレイス</p>
+                        </div>
+                    </div>
+                    <div class="site-actions">
+                        <a id="amazonLink" class="btn btn-primary" target="_blank" rel="noopener">中古品を検索</a>
+                    </div>
+                    <p class="site-tip">状態別の価格比較が可能</p>
+                </div>
+
+                <!-- Bookoff Online -->
+                <div class="site-card bookoff">
+                    <div class="site-header">
+                        <div class="site-icon bookoff-icon">B</div>
+                        <div class="site-info">
+                            <h3>ブックオフオンライン</h3>
+                            <p>中古専門チェーン</p>
+                        </div>
+                    </div>
+                    <div class="site-actions">
+                        <a id="bookoffLink" class="btn btn-primary" target="_blank" rel="noopener">商品を検索</a>
+                    </div>
+                    <p class="site-tip">店舗受取も可能</p>
+                </div>
+            </div>
+
+            <div class="tips-section">
+                <h3>相場確認のコツ</h3>
+                <ul>
+                    <li><strong>メルカリの「売り切れ」</strong>が最も実際の取引価格に近いです</li>
+                    <li><strong>ヤフオクの「落札相場」</strong>で過去の落札価格を確認できます</li>
+                    <li>出品中の価格は売り手の希望価格なので、実際の相場より高い傾向があります</li>
+                    <li>複数サイトの価格を比較して、適正価格を判断しましょう</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="history" class="history-section" style="display:none;">
+            <h3>検索履歴</h3>
+            <div id="historyList"></div>
+            <button class="btn-clear" onclick="clearHistory()">履歴をクリア</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
